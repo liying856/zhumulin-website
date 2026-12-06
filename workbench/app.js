@@ -224,25 +224,12 @@ function renderNews(items, fromCache){
 }
 function loadNews(silent){
   if(newsCache && !silent){ renderNews(newsCache.items, true); return; }
-  const proxy=u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u);
-  let done=0, collected=[];
-  NEWS_SRC.forEach(s=>{
-    fetch(proxy(s.url)).then(r=>r.text()).then(txt=>{
-      const doc=new DOMParser().parseFromString(txt,'text/xml');
-      const items=[...doc.querySelectorAll('item,rss item,feed entry')].slice(0,8);
-      items.forEach(it=>{
-        const title=it.querySelector('title')?.textContent||'';
-        const link=it.querySelector('link')?.textContent||it.querySelector('link')?.getAttribute('href')||'#';
-        if(title) collected.push({title:title.trim(), src:s.name, link:link.trim()});
-      });
-    }).catch(()=>{}).finally(()=>{
-      done++;
-      if(done===NEWS_SRC.length){
-        if(collected.length){ const rotated=rotate(collected); newsCache={date:today(),items:rotated}; store('news',newsCache); renderNews(rotated,false); $('#newsNote').textContent='已抓取 '+collected.length+' 条，每日自动轮换。'; }
-        else { renderNews(NEWS_FALLBACK,false); $('#newsNote').textContent='当前网络无法抓取，显示示例。请点刷新重试（需联网）。'; }
-      }
-    });
-  });
+  // 直接读随页面一起发布的 news.json（由 GitHub 定时任务每天更新），不再依赖第三方代理
+  fetch('news.json?t='+Date.now()).then(r=>r.ok?r.json():Promise.reject()).then(data=>{
+    const items=(data&&data.items)||[];
+    if(items.length){ const rotated=rotate(items); newsCache={date:today(),items:rotated}; store('news',newsCache); renderNews(rotated,false); $('#newsNote').textContent='更新于 '+(data.updated||today())+'，每日自动轮换。'; }
+    else { renderNews(NEWS_FALLBACK,false); $('#newsNote').textContent='暂无新闻，请稍后刷新。'; }
+  }).catch(()=>{ renderNews(newsCache?newsCache.items:NEWS_FALLBACK, !newsCache); $('#newsNote').textContent='当前网络无法读取新闻，显示缓存或示例。请点刷新重试。'; });
 }
 $('#newsRefresh').addEventListener('click',()=>{ newsCache=null; loadNews(false); });
 
