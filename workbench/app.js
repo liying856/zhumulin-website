@@ -225,7 +225,7 @@ function renderNews(items, fromCache){
   $('#newsList').innerHTML = items.map(n=>`<div class="news-item"><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="news-src">来源：${esc(n.src)}</div></div>`).join('');
   $('#newsDate').textContent='更新于 '+today()+(fromCache?'（缓存）':'');
 }
-function loadNews(){
+function loadNews(manual){
   // 先显示已有新闻，避免抓取时空白；然后后台自动抓最新替换
   if(newsCache && newsCache.items) renderNews(newsCache.items, true);
   $('#newsNote').textContent='正在自动更新最新新闻…';
@@ -239,7 +239,7 @@ function loadNews(){
         if(title&&link) collected.push({title, src:NEWS_SRC[i].name, link});
       });
     });
-    if(collected.length){ const rotated=rotate(collected); newsCache={date:today(),items:rotated}; store('news',newsCache); renderNews(rotated,false); $('#newsNote').textContent='已自动更新 '+collected.length+' 条 · '+new Date().toTimeString().slice(0,5)+'，每天打开自动换。'; }
+    if(collected.length){ const rotated=rotate(collected); newsCache={date:today(),items:rotated}; store('news',newsCache); renderNews(rotated,false); $('#newsNote').textContent='已自动更新 '+collected.length+' 条 · '+new Date().toTimeString().slice(0,5)+'，每天打开自动换。'; if(manual) toast('已更新 '+collected.length+' 条新闻'); }
     else throw new Error('empty');
   }).catch(()=>{
     // 兜底：读随页面发布的 news.json
@@ -250,7 +250,7 @@ function loadNews(){
     }).catch(()=>{ renderNews(newsCache?newsCache.items:NEWS_FALLBACK, !newsCache); $('#newsNote').textContent='当前网络无法读取新闻，显示缓存或示例。'; });
   });
 }
-$('#newsRefresh').addEventListener('click',()=>{ newsCache=null; loadNews(); });
+$('#newsRefresh').addEventListener('click',()=>{ toast('正在刷新新闻…'); loadNews(true); });
 
 /* ============== 6. 自媒体（小红书） ============== */
 let xhs = store('xhs');
