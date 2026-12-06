@@ -224,12 +224,26 @@ function renderNews(items, fromCache){
 }
 function loadNews(silent){
   if(newsCache && !silent){ renderNews(newsCache.items, true); return; }
-  // 直接读随页面一起发布的 news.json（由 GitHub 定时任务每天更新），不再依赖第三方代理
-  fetch('news.json?t='+Date.now()).then(r=>r.ok?r.json():Promise.reject()).then(data=>{
-    const items=(data&&data.items)||[];
-    if(items.length){ const rotated=rotate(items); newsCache={date:today(),items:rotated}; store('news',newsCache); renderNews(rotated,false); $('#newsNote').textContent='更新于 '+(data.updated||today())+'，每日自动轮换。'; }
-    else { renderNews(NEWS_FALLBACK,false); $('#newsNote').textContent='暂无新闻，请稍后刷新。'; }
-  }).catch(()=>{ renderNews(newsCache?newsCache.items:NEWS_FALLBACK, !newsCache); $('#newsNote').textContent='当前网络无法读取新闻，显示缓存或示例。请点刷新重试。'; });
+  // 主通道：rss2json 公共转换服务，打开页面即抓最新新闻，不依赖电脑或定时任务
+  const proxies = NEWS_SRC.map(s=>'https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(s.url));
+  Promise.all(proxies.map(u=>fetch(u).then(r=>r.json()).catch(()=>({items:[]})))).then(results=>{
+    const collected=[];
+    results.forEach((data,i)=>{
+      ((data&&data.items)||[]).slice(0,8).forEach(it=>{
+        const title=(it.title||'').trim(), link=(it.link||'').trim();
+        if(title&&link) collected.push({title, src:NEWS_SRC[i].name, link});
+      });
+    });
+    if(collected.length){ const rotated=rotate(collected); newsCache={date:today(),items:rotated}; store('news',newsCache); renderNews(rotated,false); $('#newsNote').textContent='实时抓取 '+collected.length+' 条，每日自动轮换。'; }
+    else throw new Error('empty');
+  }).catch(()=>{
+    // 兜底：读随页面发布的 news.json
+    fetch('news.json?t='+Date.now()).then(r=>r.ok?r.json():Promise.reject()).then(data=>{
+      const items=(data&&data.items)||[];
+      if(items.length){ const rotated=rotate(items); newsCache={date:today(),items:rotated}; store('news',newsCache); renderNews(rotated,false); $('#newsNote').textContent='更新于 '+(data.updated||today())+'（离线备份），每日自动轮换。'; }
+      else throw new Error('empty');
+    }).catch(()=>{ renderNews(newsCache?newsCache.items:NEWS_FALLBACK, !newsCache); $('#newsNote').textContent='当前网络无法读取新闻，显示缓存或示例。请点刷新重试。'; });
+  });
 }
 $('#newsRefresh').addEventListener('click',()=>{ newsCache=null; loadNews(false); });
 
