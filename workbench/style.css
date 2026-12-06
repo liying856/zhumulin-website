@@ -84,6 +84,7 @@ input,select,textarea{
 }
 input:focus,select:focus,textarea:focus{border-color:var(--green-main)}
 textarea{min-height:70px;resize:vertical}
+.input{margin-bottom:8px}
 .add-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .add-row input,.add-row select{flex:1;min-width:120px}
 

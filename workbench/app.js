@@ -252,6 +252,23 @@ function loadNews(manual){
 }
 $('#newsRefresh').addEventListener('click',()=>{ toast('正在刷新新闻…'); loadNews(true); });
 
+/* ============== 公众号收藏 ============== */
+let wxFavs = store('wxFavs') || [];
+function renderWxFavs(){
+  const box=$('#wxList'); if(!box) return;
+  box.innerHTML = wxFavs.length ? wxFavs.map((w,i)=>`<div class="news-item"><a href="${esc(w.link)}" target="_blank" rel="noopener">${esc(w.title)}</a>${w.note?`<div class="news-src">${esc(w.note)}</div>`:''}<div style="margin-top:6px"><button class="btn ghost sm wx-del" data-i="${i}">删除</button></div></div>`).join('') : '<p class="hint">还没有收藏的推文</p>';
+  $$('#wxList .wx-del').forEach(b=>b.addEventListener('click',e=>{ wxFavs.splice(+e.target.dataset.i,1); store('wxFavs',wxFavs); renderWxFavs(); }));
+}
+$('#wxAdd').addEventListener('click',()=>{
+  const title=$('#wxTitle').value.trim(), link=$('#wxLink').value.trim(), note=$('#wxNote').value.trim();
+  if(!title||!link){ toast('标题和链接都要填'); return; }
+  if(!/^https?:\/\//.test(link)){ toast('链接要以 https:// 开头'); return; }
+  wxFavs.unshift({title,link,note}); store('wxFavs',wxFavs);
+  $('#wxTitle').value=''; $('#wxLink').value=''; $('#wxNote').value='';
+  renderWxFavs(); toast('已收藏');
+});
+renderWxFavs();
+
 /* ============== 6. 自媒体（小红书） ============== */
 let xhs = store('xhs');
 if(!xhs){
