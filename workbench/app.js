@@ -245,9 +245,9 @@ function loadNews(manual){
     // 兜底：读随页面发布的 news.json
     fetch('news.json?t='+Date.now()).then(r=>r.ok?r.json():Promise.reject()).then(data=>{
       const items=(data&&data.items)||[];
-      if(items.length){ const rotated=rotate(items); newsCache={date:today(),items:rotated}; store('news',newsCache); renderNews(rotated,false); $('#newsNote').textContent='更新于 '+(data.updated||today())+'（离线备份）。'; }
+      if(items.length){ const rotated=rotate(items); newsCache={date:today(),items:rotated}; store('news',newsCache); renderNews(rotated,false); $('#newsNote').textContent='更新于 '+(data.updated||today())+'（离线备份）。'; if(manual) toast('已更新 '+items.length+' 条（备份）'); }
       else throw new Error('empty');
-    }).catch(()=>{ renderNews(newsCache?newsCache.items:NEWS_FALLBACK, !newsCache); $('#newsNote').textContent='当前网络无法读取新闻，显示缓存或示例。'; });
+    }).catch(()=>{ renderNews(newsCache?newsCache.items:NEWS_FALLBACK, !newsCache); $('#newsNote').textContent='当前网络无法读取新闻，显示缓存或示例。'; if(manual) toast('网络不通，显示缓存新闻'); });
   });
 }
 $('#newsRefresh').addEventListener('click',()=>{ toast('正在刷新新闻…'); loadNews(true); });
