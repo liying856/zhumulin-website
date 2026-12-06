@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#a8d8b0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="安澜自律台" />
+  <title>安澜的自律工作台</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 左侧纵向导航栏 -->
+  <nav class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">🌿</div>
+      <div class="brand-title">安澜<br>自律台</div>
+    </div>
+    <ul class="nav-list" id="navList">
+      <li data-tab="habits" class="active"><span class="ic">✅</span><span class="lb">习惯养成</span></li>
+      <li data-tab="study"><span class="ic">📚</span><span class="lb">学习</span></li>
+      <li data-tab="fitness"><span class="ic">🏃</span><span class="lb">健身</span></li>
+      <li data-tab="work"><span class="ic">📝</span><span class="lb">工作</span></li>
+      <li data-tab="news"><span class="ic">📰</span><span class="lb">新闻热点</span></li>
+      <li data-tab="media"><span class="ic">📱</span><span class="lb">自媒体</span></li>
+      <li data-tab="mood"><span class="ic">💗</span><span class="lb">心情日记</span></li>
+      <li data-tab="ledger"><span class="ic">💰</span><span class="lb">记账</span></li>
+      <li data-tab="review"><span class="ic">🌳</span><span class="lb">每周复盘</span></li>
+    </ul>
+    <div class="nav-foot" id="navDate"></div>
+  </nav>
+
+  <!-- 主内容区 -->
+  <main class="content" id="content">
+    <!-- 1. 习惯养成 -->
+    <section class="panel active" id="panel-habits">
+      <h1 class="page-title">✅ 习惯养成</h1>
+      <div class="card">
+        <div class="habit-row">
+          <label class="checkbox">
+            <input type="checkbox" id="waterCheck" />
+            <span>🌞 每日晨喝温开水</span>
+          </label>
+          <div class="streak">🔥 连续 <b id="waterStreak">0</b> 天</div>
+        </div>
+        <p class="hint" id="waterHint">勾选完成今天的打卡</p>
+      </div>
+
+      <h2 class="sub-title">🇬🇧 英语学习</h2>
+      <div class="card">
+        <div class="habit-row">
+          <label class="checkbox">
+            <input type="checkbox" id="tvbCheck" />
+            <span>📺 观看英语 TVB（每周至少 1 次）</span>
+          </label>
+          <div class="streak" id="tvbWeekLabel"></div>
+        </div>
+        <p class="hint">本周是否已完成一次？勾选后记录到当前周。</p>
+      </div>
+
+      <div class="card">
+        <div class="sub-title2">🎧 每日英语音频收听（≥1 次，单次 ≥3 分钟）</div>
+        <div class="audio-box">
+          <button class="btn" id="audioStart">▶ 开始收听计时</button>
+          <span class="timer" id="audioTimer">00:00</span>
+          <button class="btn ghost" id="audioStop" disabled>⏹ 记录本次</button>
+        </div>
+        <p class="hint" id="audioHint">今日已记录 <b id="audioCount">0</b> 次，累计 <b id="audioTotal">0</b> 分。</p>
+        <p class="hint" id="audioDone"></p>
+      </div>
+
+      <div class="card">
+        <div class="sub-title2">📝 博客学习</div>
+        <div class="add-row">
+          <input type="text" id="blogInput" placeholder="读了一篇什么博客？" />
+          <button class="btn" id="blogAdd">添加</button>
+        </div>
+        <ul class="list" id="blogList"></ul>
+      </div>
+    </section>
+
+    <!-- 2. 学习 -->
+    <section class="panel" id="panel-study">
+      <h1 class="page-title">📚 学习</h1>
+      <div class="card">
+        <div class="sub-title2">🗓 每周课表（点击格子编辑）</div>
+        <div class="week-bar" id="weekBar"></div>
+        <div class="timetable" id="timetable"></div>
+      </div>
+      <div class="card">
+        <div class="sub-title2">🔔 每日预习 / 复习提醒</div>
+        <p class="hint" id="studyRemind"></p>
+        <div class="add-row">
+          <input type="text" id="revInput" placeholder="今天要预习/复习的什么？" />
+          <button class="btn" id="revAdd">添加</button>
+        </div>
+        <ul class="list" id="revList"></ul>
+      </div>
+      <div class="card formula-box">
+        <div class="sub-title2">🧲 物理公式便签盒（你薄弱，重点记）</div>
+        <div class="add-row">
+          <input type="text" id="formulaTitle" placeholder="公式名称，如 欧姆定律" />
+          <input type="text" id="formulaExpr" placeholder="表达式，如 I=U/R" />
+          <button class="btn" id="formulaAdd">保存</button>
+        </div>
+        <ul class="list" id="formulaList"></ul>
+      </div>
+    </section>
+
+    <!-- 3. 健身 -->
+    <section class="panel" id="panel-fitness">
+      <h1 class="page-title">🏃 健身</h1>
+      <div class="card">
+        <p class="hint" id="fitWeekLabel"></p>
+        <div class="fit-grid">
+          <div class="fit-card">
+            <div class="fit-name">🏃 跑步</div>
+            <div class="fit-count">本周 <b id="runCount">0</b> / 3 次</div>
+            <button class="btn" id="runAdd">+ 记录一次</button>
+          </div>
+          <div class="fit-card">
+            <div class="fit-name">🪢 跳绳</div>
+            <div class="fit-count">本周 <b id="ropeCount">0</b> / 3 次</div>
+            <button class="btn" id="ropeAdd">+ 记录一次</button>
+          </div>
+        </div>
+        <div class="progress"><div class="bar" id="fitBar"></div></div>
+        <p class="hint" id="fitHint"></p>
+      </div>
+    </section>
+
+    <!-- 4. 工作 -->
+    <section class="panel" id="panel-work">
+      <h1 class="page-title">📝 工作 · 待办清单</h1>
+      <div class="card">
+        <div class="add-row todo-add">
+          <input type="text" id="todoText" placeholder="要做什么？" />
+          <select id="todoPri">
+            <option value="高">高</option>
+            <option value="中" selected>中</option>
+            <option value="低">低</option>
+          </select>
+          <input type="date" id="todoDue" />
+          <button class="btn" id="todoAdd">添加</button>
+        </div>
+        <div class="tabs" id="todoTabs">
+          <button class="tab active" data-f="today">今日待办</button>
+          <button class="tab" data-f="all">全部</button>
+          <button class="tab" data-f="active">进行中</button>
+          <button class="tab" data-f="done">已完成</button>
+        </div>
+        <ul class="list" id="todoList"></ul>
+      </div>
+    </section>
+
+    <!-- 5. 新闻热点 -->
+    <section class="panel" id="panel-news">
+      <h1 class="page-title">📰 新闻热点</h1>
+      <div class="card">
+        <div class="news-head">
+          <span class="hint" id="newsDate"></span>
+          <button class="btn ghost" id="newsRefresh">🔄 刷新</button>
+        </div>
+        <ul class="news-list" id="newsList"></ul>
+        <p class="hint" id="newsNote"></p>
+      </div>
+    </section>
+
+    <!-- 6. 自媒体 -->
+    <section class="panel" id="panel-media">
+      <h1 class="page-title">📱 我的自媒体 · 小红书</h1>
+      <div class="card">
+        <div class="add-row">
+          <input type="text" id="xhsTitle" placeholder="笔记标题 / 话题" />
+          <select id="xhsCat">
+            <option value="AI">AI</option>
+            <option value="计算机">计算机</option>
+            <option value="电工">电工</option>
+            <option value="物理">物理</option>
+            <option value="其他">其他</option>
+          </select>
+          <input type="text" id="xhsLink" placeholder="小红书链接(选填)" />
+          <button class="btn" id="xhsAdd">添加</button>
+        </div>
+        <p class="hint">下面是根据当下热点预填的参考话题；点「拆解」看爆款结构分析。</p>
+        <ul class="list" id="xhsList"></ul>
+      </div>
+    </section>
+
+    <!-- 7. 心情日记 -->
+    <section class="panel" id="panel-mood">
+      <h1 class="page-title">💗 心情日记</h1>
+      <div class="card">
+        <div class="mood-pick" id="moodPick">
+          <button data-m="😀">😀</button>
+          <button data-m="🙂">🙂</button>
+          <button data-m="😐">😐</button>
+          <button data-m="😟">😟</button>
+          <button data-m="😢">😢</button>
+          <button data-m="😡">😡</button>
+        </div>
+        <textarea id="moodText" placeholder="今天的心情和发生的事…"></textarea>
+        <button class="btn" id="moodSave">保存今日心情</button>
+      </div>
+      <ul class="list" id="moodList"></ul>
+    </section>
+
+    <!-- 8. 记账 -->
+    <section class="panel" id="panel-ledger">
+      <h1 class="page-title">💰 记账</h1>
+      <div class="card">
+        <div class="add-row ledger-add">
+          <input type="date" id="lgDate" />
+          <select id="lgType">
+            <option value="支出">支出</option>
+            <option value="收入">收入</option>
+          </select>
+          <input type="text" id="lgCat" placeholder="分类" list="catList" />
+          <datalist id="catList">
+            <option>餐饮</option><option>交通</option><option>购物</option>
+            <option>学习用品</option><option>娱乐</option><option>其他</option>
+            <option>零花钱</option><option>兼职</option>
+          </datalist>
+          <input type="number" id="lgAmt" placeholder="金额" step="0.01" />
+          <input type="text" id="lgNote" placeholder="备注" />
+          <button class="btn" id="lgAdd">记一笔</button>
+        </div>
+        <div class="summary" id="ledgerSummary"></div>
+      </div>
+      <div class="card">
+        <div class="sub-title2">📜 明细（已导入你 9 月的历史数据）</div>
+        <ul class="list" id="ledgerList"></ul>
+      </div>
+    </section>
+
+    <!-- 9. 每周复盘 -->
+    <section class="panel" id="panel-review">
+      <h1 class="page-title">🌳 每周复盘</h1>
+      <div class="card">
+        <div class="week-pick" id="weekPick"></div>
+      </div>
+      <div class="card review-card">
+        <div class="tree-wrap" id="treeWrap"></div>
+        <div class="progress"><div class="bar" id="reviewBar"></div></div>
+        <p class="hint" id="reviewPct"></p>
+        <div class="sub-title2">📋 本周计划</div>
+        <textarea id="reviewPlan" placeholder="这周打算完成什么？"></textarea>
+        <div class="sub-title2">✅ 本周实际</div>
+        <textarea id="reviewActual" placeholder="实际完成了什么？"></textarea>
+        <div class="sub-title2">🎯 关键事项（计划 vs 实际）</div>
+        <div class="add-row">
+          <input type="text" id="revItemName" placeholder="事项名，如 背100单词" />
+          <button class="btn" id="revItemAdd">+ 添加事项</button>
+        </div>
+        <ul class="list" id="revItemList"></ul>
+        <button class="btn primary" id="reviewSave">💾 保存本周复盘</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

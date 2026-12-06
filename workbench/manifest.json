@@ -1,0 +1,17 @@
+{
+  "name": "安澜的自律工作台",
+  "short_name": "安澜自律台",
+  "description": "习惯养成 / 学习 / 健身 / 工作 / 新闻 / 自媒体 / 心情日记 / 记账 / 每周复盘 一站式自律工作台",
+  "lang": "zh-CN",
+  "start_url": "index.html",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eaf6ec",
+  "theme_color": "#a8d8b0",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
