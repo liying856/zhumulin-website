@@ -204,8 +204,11 @@ $('#todoAdd').addEventListener('click',()=>{ const v=$('#todoText').value.trim()
 
 /* ============== 5. 新闻热点 ============== */
 const NEWS_SRC=[
-  {name:'人民网', url:'http://www.people.com.cn/rss/politics.xml'},
-  {name:'中国新闻网', url:'http://www.chinanews.com/rss/scroll-news.xml'}
+  {name:'中新网·滚动', url:'https://www.chinanews.com.cn/rss/scroll-news.xml'},
+  {name:'中新网·财经', url:'https://www.chinanews.com.cn/rss/finance.xml'},
+  {name:'中新网·社会', url:'https://www.chinanews.com.cn/rss/society.xml'},
+  {name:'中新网·国际', url:'https://www.chinanews.com.cn/rss/world.xml'},
+  {name:'中新网·体育', url:'https://www.chinanews.com.cn/rss/sports.xml'}
 ];
 const NEWS_FALLBACK=[
   {title:'（离线示例）今日要闻请联网刷新', src:'示例', link:'#'},
