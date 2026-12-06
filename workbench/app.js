@@ -27,7 +27,7 @@ $$('#navList li').forEach(li=>{
     const tab=li.dataset.tab;
     $$('.panel').forEach(p=>p.classList.remove('active'));
     $('#panel-'+tab).classList.add('active');
-    if(tab==='news') loadNews(true);
+    if(tab==='news') loadNews();
     if(tab==='review') renderReview();
   });
 });
@@ -225,8 +225,10 @@ function renderNews(items, fromCache){
   $('#newsList').innerHTML = items.map(n=>`<div class="news-item"><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="news-src">来源：${esc(n.src)}</div></div>`).join('');
   $('#newsDate').textContent='更新于 '+today()+(fromCache?'（缓存）':'');
 }
-function loadNews(silent){
-  if(newsCache && !silent){ renderNews(newsCache.items, true); return; }
+function loadNews(){
+  // 先显示已有新闻，避免抓取时空白；然后后台自动抓最新替换
+  if(newsCache && newsCache.items) renderNews(newsCache.items, true);
+  $('#newsNote').textContent='正在自动更新最新新闻…';
   // 主通道：rss2json 公共转换服务，打开页面即抓最新新闻，不依赖电脑或定时任务
   const proxies = NEWS_SRC.map(s=>'https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(s.url));
   Promise.all(proxies.map(u=>fetch(u).then(r=>r.json()).catch(()=>({items:[]})))).then(results=>{
@@ -237,18 +239,18 @@ function loadNews(silent){
         if(title&&link) collected.push({title, src:NEWS_SRC[i].name, link});
       });
     });
-    if(collected.length){ const rotated=rotate(collected); newsCache={date:today(),items:rotated}; store('news',newsCache); renderNews(rotated,false); $('#newsNote').textContent='实时抓取 '+collected.length+' 条，每日自动轮换。'; }
+    if(collected.length){ const rotated=rotate(collected); newsCache={date:today(),items:rotated}; store('news',newsCache); renderNews(rotated,false); $('#newsNote').textContent='已自动更新 '+collected.length+' 条 · '+new Date().toTimeString().slice(0,5)+'，每天打开自动换。'; }
     else throw new Error('empty');
   }).catch(()=>{
     // 兜底：读随页面发布的 news.json
     fetch('news.json?t='+Date.now()).then(r=>r.ok?r.json():Promise.reject()).then(data=>{
       const items=(data&&data.items)||[];
-      if(items.length){ const rotated=rotate(items); newsCache={date:today(),items:rotated}; store('news',newsCache); renderNews(rotated,false); $('#newsNote').textContent='更新于 '+(data.updated||today())+'（离线备份），每日自动轮换。'; }
+      if(items.length){ const rotated=rotate(items); newsCache={date:today(),items:rotated}; store('news',newsCache); renderNews(rotated,false); $('#newsNote').textContent='更新于 '+(data.updated||today())+'（离线备份）。'; }
       else throw new Error('empty');
-    }).catch(()=>{ renderNews(newsCache?newsCache.items:NEWS_FALLBACK, !newsCache); $('#newsNote').textContent='当前网络无法读取新闻，显示缓存或示例。请点刷新重试。'; });
+    }).catch(()=>{ renderNews(newsCache?newsCache.items:NEWS_FALLBACK, !newsCache); $('#newsNote').textContent='当前网络无法读取新闻，显示缓存或示例。'; });
   });
 }
-$('#newsRefresh').addEventListener('click',()=>{ newsCache=null; loadNews(false); });
+$('#newsRefresh').addEventListener('click',()=>{ newsCache=null; loadNews(); });
 
 /* ============== 6. 自媒体（小红书） ============== */
 let xhs = store('xhs');
@@ -376,7 +378,9 @@ $('#reviewSave').addEventListener('click',()=>{ review[reviewWeek]=review[review
 renderWater(); renderTvb(); renderAudio(); renderBlogs();
 renderTT(); renderWeekBar(); renderReviews(); renderFormulas();
 renderFit(); renderTodos(); renderXhs(); renderMoods(); renderLedger();
-loadNews(true);
+loadNews();
+// 跨天自动更新：页面开着过夜、或隔天再切回来，日期变了就自动抓最新
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && newsCache && newsCache.date!==today()) loadNews(); });
 
 /* 注册 Service Worker（仅 http/https 下生效，用于离线 & 添加到主屏幕） */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
